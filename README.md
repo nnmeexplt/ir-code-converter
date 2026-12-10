@@ -167,7 +167,9 @@ Instead of manually writing C++ arrays and lookup tables, keep your remote-contr
 
 ---
 
-**Author:** [@nnme.dev](https://tiktok.com/@nnme.dev)
+<div align="center">
 
+**by [@nnme.dev](https://tiktok.com/@nnme.dev)** <br> [portfolio](https://nnmestore.pages.dev) · [projects](https://github.com/nnmeexplt?tab=repositories) <br>
+leave a star if you found it useful⭐
 
-
+</div>
