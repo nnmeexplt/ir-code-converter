@@ -143,14 +143,12 @@ def emit_category_block(models, category):
         dev = unique_name(base, USED_DEVICE_TABLE)
         device_names.append(dev)
 
-    # ---- per-device code arrays + IrCodeEntry tables ----
     for idx, (model_name, codes) in enumerate(models):
         dev = device_names[idx]
         out.append(f'// ---- {category} model: {model_name} ----')
 
         code_arrs = []
         for (cname, proto, freq, data, addr, cmd) in codes:
-            # Unique C++ identifier for the uint16_t data array
             base_arr = f'{dev}_{sanitize(cname)}'
             arr = unique_name(base_arr, USED_ARRAY_NAMES)
 
@@ -184,7 +182,6 @@ def emit_category_block(models, category):
                 out.append('};')
             out.append('')
 
-        # Unique IrCodeEntry table name
         code_table_name = unique_name(f'{dev}_CODES', USED_CODE_TABLE)
 
         out.append(f'const IrCodeEntry {code_table_name}[] = {{')
@@ -195,7 +192,6 @@ def emit_category_block(models, category):
                 pl = 'NECext'
             else:
                 pl = 'NEC'
-            # escape any embedded quotes / backslashes in the display name
             safe_cname = cname.replace('\\', '\\\\').replace('"', '\\"')
             out.append(
                 f'  {{ "{safe_cname}", "{pl}", {freq}, {arr}, '
@@ -210,28 +206,11 @@ def emit_category_block(models, category):
     out.append(f'const IrDeviceEntry {device_table_name}[] = {{')
     for idx, (model_name, _) in enumerate(models):
         dev = device_names[idx]
-        # find the IrCodeEntry name that was assigned to this device
-        # (it's the first one in USED_CODE_TABLE starting with dev + "_CODES")
-        # We saved it implicitly by using unique_name earlier, so just re-derive:
-        # safer: reconstruct with the same logic as above.
-        # Instead of re-deriving, walk back: the last-inserted code table for
-        # this dev is unique because unique_name guarantees one per dev.
-        # But we didn't store it in a parallel array — fix that here.
-        pass  # (handled below by code_table_names)
-
-    # We need the actual IrCodeEntry names, so recompute the per-device list.
-    # To keep it simple, do the emission in two passes instead.
-
-    out.pop()  # remove the temporary trailer we just appended
-    # Build per-device code-table names in the same order as device_names
+        pass 
+    out.pop()  
     code_table_names = []
     for idx, _ in enumerate(models):
-        # We already reserved a code table name in the first loop. Recompute
-        # deterministically: it's the one that was generated from {dev}_CODES.
         dev = device_names[idx]
-        # Walk the used set to find it (it must be there).
-        # Since names are unique, and dev_CODES was added, this is safe:
-        # find the entry that starts with dev + "_CODES"
         match = next(
             (n for n in USED_CODE_TABLE if n == f'{dev}_CODES' or
                                           n.startswith(f'{dev}_CODES_')),
